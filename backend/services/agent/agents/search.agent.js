@@ -1,13 +1,14 @@
-import { checkAgentLimit } from "../config/agentLimit.js"
+// [PHASE 2 - BILLING] import { checkAgentLimit } from "../config/agentLimit.js"
 import { searchTool } from "../config/tavily.js"
-import { deductCredits } from "../utils/deductCredits.js"
+// [PHASE 2 - BILLING] import { deductCredits } from "../utils/deductCredits.js"
+
 export const searchAgent = async (state) => {
     try {
-        await checkAgentLimit(state.userId, "search")
+        // [PHASE 2 - BILLING] await checkAgentLimit(state.userId, "search")
         const results = await searchTool.invoke({
             query: state.prompt
         })
-        await deductCredits(state.userId, "search")
+        // [PHASE 2 - BILLING] await deductCredits(state.userId, "search")
         console.log(results)
         return {
             ...state,

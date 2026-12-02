@@ -8,19 +8,19 @@ const userSchema=new mongoose.Schema({
     name:String,
     email:String,
     avatar:String,
-    plan:{
-        type:String,
-        default:"free"
-    },
-    credits:{
-        type:Number,
-        default:100
-    },
-    totalCredits:{
-        type:Number,
-        default:100
-    },
-    planExpiresAt:Date
+    // [PHASE 2 - BILLING] plan:{
+    // [PHASE 2 - BILLING]     type:String,
+    // [PHASE 2 - BILLING]     default:"free"
+    // [PHASE 2 - BILLING] },
+    // [PHASE 2 - BILLING] credits:{
+    // [PHASE 2 - BILLING]     type:Number,
+    // [PHASE 2 - BILLING]     default:100
+    // [PHASE 2 - BILLING] },
+    // [PHASE 2 - BILLING] totalCredits:{
+    // [PHASE 2 - BILLING]     type:Number,
+    // [PHASE 2 - BILLING]     default:100
+    // [PHASE 2 - BILLING] },
+    // [PHASE 2 - BILLING] planExpiresAt:Date
 
 },{
     timestamps:true

@@ -7,11 +7,11 @@ import { getAuth, GoogleAuthProvider} from "firebase/auth";
 // Your web app's Firebase configuration
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
-  authDomain: "cortexai-172f9.firebaseapp.com",
-  projectId: "cortexai-172f9",
-  storageBucket: "cortexai-172f9.firebasestorage.app",
-  messagingSenderId: "428104212065",
-  appId: "1:428104212065:web:7948e58a8bb47cda0d1420"
+  authDomain: "hivemind-90f1d.firebaseapp.com",
+  projectId: "hivemind-90f1d",
+  storageBucket: "hivemind-90f1d.firebasestorage.app",
+  messagingSenderId: "162924019705",
+  appId: "1:162924019705:web:c1fa4eae72e1a7f29e8728"
 };
 
 // Initialize Firebase
