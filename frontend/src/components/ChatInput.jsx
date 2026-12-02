@@ -69,42 +69,53 @@ function ChatInput() {
 
 
   const handleSendMessage = async () => {
+    if (!value.trim() || isLoading) return
+
     dispatch(setIsLoading(true))
-    let conversation = selectedConversation
-    if (!conversation) {
-      dispatch(setMessages([]))
-      const conv = await createConversation()
-      dispatch(setSelectedConversation(conv))
+    try {
+      let conversation = selectedConversation
+      if (!conversation) {
+        dispatch(setMessages([]))
+        const conv = await createConversation()
+        dispatch(setSelectedConversation(conv))
+        dispatch(addConversation(conv))
+        conversation = conv
+      }
 
-      dispatch(addConversation(conv))
-      conversation = conv
+      if (conversation.title == "New Chat") {
+        await updateConversation({ id: conversation?._id, title: value.trim() })
+        dispatch(setConvTitle({ conversationId: conversation?._id, title: value.slice(0, 40) }))
+      }
+
+      const prompt = value.trim()
+      const formData = new FormData()
+      formData.append("prompt", prompt)
+      formData.append("conversationId", conversation?._id)
+      formData.append("agent", selectedAgent.toLowerCase())
+      if (selectedFile) {
+        formData.append("file", selectedFile)
+      }
+
+      dispatch(addMessage({ role: "user", content: prompt }))
+      setValue("")
+      const data = await sendMessage(formData)
+      dispatch(setArtifacts(data?.artifacts || []))
+      dispatch(addMessage({
+        role: "assistant",
+        content: data?.answer || "I couldn't generate a response. Please try again.",
+        images: data?.images || []
+      }))
+      setSelectedFile(null)
+    } catch (error) {
+      console.error("Failed to send message:", error)
+      dispatch(addMessage({
+        role: "assistant",
+        content: "I couldn't generate a response. Please try again.",
+        images: []
+      }))
+    } finally {
+      dispatch(setIsLoading(false))
     }
-
-    if (conversation.title == "New Chat") {
-      await updateConversation({ id: conversation?._id, title: value.trim() })
-      dispatch(setConvTitle({ conversationId: conversation?._id, title: value.slice(0, 40) }))
-    }
-
-
-    console.log(selectedFile)
-    const formData = new FormData()
-    formData.append("prompt", value.trim())
-    formData.append("conversationId", conversation?._id)
-    formData.append("agent", selectedAgent.toLowerCase())
-    if (selectedFile) {
-      formData.append("file", selectedFile)
-    }
-
-
-
-    dispatch(addMessage({ role: "user", content: value.trim() }))
-    setValue("")
-    const data = await sendMessage(formData)
-    dispatch(setIsLoading(false))
-    setSelectedFile(null)
-    dispatch(setArtifacts(data.artifacts || []))
-    dispatch(addMessage({ role: "assistant", content: data?.answer, images: data?.images }))
-    console.log(data)
   }
 
   const agents = [
@@ -156,7 +167,7 @@ function ChatInput() {
     <div className='w-full overflow-hidden px-3 md:px-5 py-4 border-t border-white/[0.06] bg-[#0d0f14]'>
       <div className='flex flex-col gap-2 bg-white/[0.03] border border-white/[0.07] rounded-2xl px-4 pt-3.5 pb-3'>
 
-        <div className='flex w-[80%] gap-2 pr-2 flex-wrap'>
+        <div className='flex w-full gap-2 pr-2 flex-nowrap overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'>
           {agents.map((agent) => {
             const isActive = selectedAgent === agent.label
             const Icon = agent.icon
@@ -254,7 +265,7 @@ function ChatInput() {
             </button>
           </div>
           <button
-            disabled={!value && isLoading}
+            disabled={!value.trim() || isLoading}
             onClick={handleSendMessage}
             className={`flex items-center justify-center w-8 h-8 rounded-lg border-none cursor-pointer transition-all duration-150 ${value.trim() ? "bg-linear-to-br from-indigo-500 to-violet-700 hover:opacity-90 text-white" : "bg-white/[0.05] text-slate-600 cursor-not-allowed"}`}>
           <Send size={15} />

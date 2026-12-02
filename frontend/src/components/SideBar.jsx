@@ -1,5 +1,5 @@
 import React from 'react'
-import { Coins, LogOut, Menu, MessageSquare, PanelLeftIcon, PanelRight, PenBoxIcon, PenSquare, Plus, User, X } from "lucide-react"
+import { Coins, LogOut, Menu, MessageSquare, PanelLeftIcon, PanelRight, PenSquare, Plus, X } from "lucide-react"
 import { useState } from 'react'
 import { useEffect } from 'react'
 import { getConversations } from '../features/getConversations'
@@ -9,15 +9,23 @@ import { addConversation, setConversations, setSelectedConversation } from '../r
 import { createConversation } from '../features/createConversation'
 import logOut from '../features/logOut'
 import { setUserdata } from '../redux/userSlice'
-import BillingDrawer from './BillingDrawer'
+// [PHASE 2 - BILLING] import BillingDrawer from './BillingDrawer'
 function SideBar() {
     const [collapsed, setCollapsed] = useState(false)
     const dispatch = useDispatch()
-    const [imageError, setImageError] = useState(false)
+    const [failedAvatar, setFailedAvatar] = useState(null)
     const { conversations, selectedConversation } = useSelector(state => state.conversation)
     const { userData } = useSelector(state => state.user)
-    const [showBilling,setShowBilling]=useState(false)
+    // [PHASE 2 - BILLING] const [showBilling,setShowBilling]=useState(false)
     const [mobileOpen,setMobileOpen]=useState(false)
+    const userInitials = userData?.name
+        ?.trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map(name => name[0])
+        .join("")
+        .toUpperCase() || "U"
+
     useEffect(() => {
         const getConv = async () => {
             const data = await getConversations()
@@ -72,16 +80,16 @@ function SideBar() {
 
 <div className='"relative shrink-0'>
                                 {
-                                    (userData?.avatar && !imageError)
+                                    (userData?.avatar && failedAvatar !== userData.avatar)
                                         ?
                                         <img
                                             className='w-9 h-9 rounded-[10px] object-cover border-2 border-indigo-500/25'
                                             src={userData?.avatar}
                                             alt={"image"}
-                                            onError={() => setImageError(true)} />
+                                            onError={() => setFailedAvatar(userData.avatar)} />
                                         :
-                                        <div className='w-9 h-9 rounded-[10px] bg-white/[0.06] flex items-center justify-center'>
-                                            <User size={15} className="text-slate-400" />
+                                        <div className='w-9 h-9 rounded-[10px] bg-indigo-500/15 flex items-center justify-center text-xs font-semibold text-indigo-300'>
+                                            {userInitials}
                                         </div>
 
                                 }
@@ -129,7 +137,7 @@ function SideBar() {
                         <X/>
                     </button>
                     <span className='text-[16px] font-semibold text-slate-100 tracking-tight flex-1'>
-                        CortexAI
+                        HiveMind AI
                     </span>
                     <span className='text-[10px] font-medium text-indigo-400 bg-indigo-500/10 border border-indigo-500/20 px-2 py-0.5 rounded-full tracking-wide'>{userData?.plan || "free"}</span>
                     <button className='flex items-center justify-center w-7 h-7 rounded-lg text-slate-500 hover:text-slate-200 hover:bg-white/[0.05] transition-colors duration-150 bg-transparent border-none cursor-pointer'
@@ -187,18 +195,18 @@ function SideBar() {
                 <div className='px-3.5 py-3.5'>
                     {userData ? (
                         <div className='flex items-center gap-2.5 cursor-pointer rounded-xl px-3 py-2.5 hover:bg-white/[0.05] transition-colors duration-150'>
-                            <div className='"relative shrink-0'>
+                            <div className='relative shrink-0'>
                                 {
-                                    (userData?.avatar && !imageError)
+                                    (userData?.avatar && failedAvatar !== userData.avatar)
                                         ?
                                         <img
                                             className='w-9 h-9 rounded-[10px] object-cover border-2 border-indigo-500/25'
                                             src={userData?.avatar}
                                             alt={"image"}
-                                            onError={() => setImageError(true)} />
+                                            onError={() => setFailedAvatar(userData.avatar)} />
                                         :
-                                        <div className='w-9 h-9 rounded-[10px] bg-white/[0.06] flex items-center justify-center'>
-                                            <User size={15} className="text-slate-400" />
+                                        <div className='w-9 h-9 rounded-[10px] bg-indigo-500/15 flex items-center justify-center text-xs font-semibold text-indigo-300'>
+                                            {userInitials}
                                         </div>
 
                                 }
@@ -206,11 +214,11 @@ function SideBar() {
                             </div>
                             <div className='flex-1 min-w-0'>
                                 <p className='text-[13.5px] font-semibold text-slate-100 truncate'>{userData?.name || "user"}</p>
-                                <p className='text-[11px] text-slate-600 mt-px'>{`${userData?.plan}` || "free plan"} </p>
+                                <p className='text-[11px] text-slate-600 mt-px'>{userData?.plan ? `${userData.plan} plan` : "Free plan"}</p>
                             </div>
                             <div className='flex gap-1'>
                                 <button 
-                                onClick={()=>setShowBilling(true)}
+                                onClick={() => { /* [PHASE 2 - BILLING] */ }}
                                 className='flex items-center justify-center w-7 h-7 rounded-[7px] border-none bg-transparent text-yellow-600 cursor-pointer hover:bg-white/[0.08] hover:text-slate-400 transition-all duration-150'>
                                     <Coins size={16} />
                                 </button>
@@ -234,10 +242,12 @@ function SideBar() {
         </div>
 
         
+           {/* [PHASE 2 - BILLING]
            <BillingDrawer
            open={showBilling}
            onClose={()=>setShowBilling(false)}
            />
+           */}
 
         </>
     )
